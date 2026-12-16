@@ -1,24 +1,24 @@
 package eoi
 
-import pureconfig.generic.auto._
-import cats.syntax.either._
-import spire.implicits._
+import pureconfig.generic.auto.*
+import cats.syntax.either.*
+import spire.implicits.*
 import com.typesafe.config.ConfigValueFactory
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import pureconfig._
-import pureconfig.configurable._
-import pureconfig.error._
+import pureconfig.*
+import pureconfig.configurable.*
+import pureconfig.error.*
 import spire.algebra.Order
 import spire.math.Interval
-import spire.math.interval._
+import spire.math.interval.*
 import scala.util.control.NonFatal
 
 package object calc {
 
-  implicit def bigDecimalReader: ConfigReader[BigDecimal] = {
+  given bigDecimalReader: ConfigReader[BigDecimal] = {
 
-    val ct = implicitly[reflect.ClassTag[BigDecimal]]
+    val ct = summon[reflect.ClassTag[BigDecimal]]
     def underlying(string: String) = try Right(BigDecimal(string)) catch {
       case NonFatal(ex) => Left(CannotConvert(string, ct.toString, ex.toString))
     }
@@ -30,23 +30,23 @@ package object calc {
 
   }
 
-  implicit val localDateConvert: ConfigReader[LocalDate] = localDateConfigConvert(DateTimeFormatter.ISO_DATE)
+  given localDateConvert: ConfigReader[LocalDate] = localDateConfigConvert(DateTimeFormatter.ISO_DATE)
   def anyMapReader[K,V](implicit kr: pureconfig.ConfigReader[K], vr: pureconfig.ConfigReader[V], ct: reflect.ClassTag[K]): ConfigReader[Map[K, V]] =
     genericMapReader[K,V](k => failuresToReason(kr.from(ConfigValueFactory.fromAnyRef(k, "")), ct))
 
-  implicit def failuresToReason[A](implicit in: Either[ConfigReaderFailures, A], ct: reflect.ClassTag[A]): Either[FailureReason, A] =
+  given failuresToReason[A](using in: Either[ConfigReaderFailures, A], ct: reflect.ClassTag[A]): Either[FailureReason, A] =
     in.leftMap(e => CannotConvert("", ct.toString, e.toString()))
 
-  implicit def charBdReader[A](implicit vr: ConfigReader[A]): ConfigReader[Map[Char, A]] = 
+  given charBdReader[A](using vr: ConfigReader[A]): ConfigReader[Map[Char, A]] =
       ConfigReader[Map[String, A]].map(_.flatMap{case (k,v) =>
         k.toList.map{x => (x, v)}
       })
 
-  implicit val taxPeriodReader: ConfigReader[Interval[LocalDate]] = {
-    implicitly[ConfigReader[Int]].map(yearToPeriod).orElse(intervalReader[LocalDate])
+  given taxPeriodReader: ConfigReader[Interval[LocalDate]] = {
+    summon[ConfigReader[Int]].map(yearToPeriod).orElse(intervalReader[LocalDate])
   }
 
-  implicit def intervalReader[A](implicit i: ConfigReader[A], order: Order[A]): ConfigReader[Interval[A]] = {
+  given intervalReader[A](using i: ConfigReader[A], order: Order[A]): ConfigReader[Interval[A]] = {
 
     def read(boundType: Option[Char], value: String, closed: Char, open: Char, name: String): Either[FailureReason,Bound[A]] = {
 
@@ -71,14 +71,14 @@ package object calc {
     }
   }
 
-  implicit val periodMapReader = anyMapReader[Interval[LocalDate], Map[String, RateDefinition]]
-  implicit val classTwoReader = anyMapReader[Interval[LocalDate], ClassTwo]
-  implicit val catReader = anyMapReader[Char, String]
+  given periodMapReader = anyMapReader[Interval[LocalDate], Map[String, RateDefinition]]
+  given classTwoReader = anyMapReader[Interval[LocalDate], ClassTwo]
+  given catReader = anyMapReader[Char, String]
 
-  implicit val dateBDReader = anyMapReader[Interval[LocalDate], BigDecimal]
-  implicit val classThreeReader = anyMapReader[Interval[LocalDate], ClassThree]  
+  given dateBDReader = anyMapReader[Interval[LocalDate], BigDecimal]
+  given classThreeReader = anyMapReader[Interval[LocalDate], ClassThree]  
 
-  implicit val classFourReader = anyMapReader[Interval[LocalDate], ClassFour]    
+  given classFourReader = anyMapReader[Interval[LocalDate], ClassFour]    
 
   lazy val get = ConfigSource.default.load[Map[Interval[LocalDate], Map[String, RateDefinition]]] match {
     case Right(conf) => conf

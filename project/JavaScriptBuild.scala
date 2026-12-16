@@ -1,6 +1,6 @@
-import sbt._
-import sbt.Keys._
-import com.typesafe.sbt.packager.Keys._
+import sbt.*
+import sbt.Keys.*
+import com.typesafe.sbt.packager.Keys.*
 import play.sbt.PlayImport.PlayKeys
 import scala.sys.process.{Process, ProcessBuilder}
 

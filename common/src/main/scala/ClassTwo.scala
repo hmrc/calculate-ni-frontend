@@ -17,8 +17,8 @@
 package eoi
 
 import spire.math.Interval
-import cats.syntax.applicative._
-import spire.implicits._
+import cats.syntax.applicative.*
+import spire.implicits.*
 import java.time.LocalDate
 
 case class ClassTwo(

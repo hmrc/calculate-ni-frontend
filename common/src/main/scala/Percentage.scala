@@ -18,6 +18,7 @@ package eoi
 
 import spire.algebra.Field
 import cats.syntax.either._
+import io.circe._
 
 case class Percentage(value: BigDecimal) extends AnyVal {
   def *(money: Money): Money = Money(money.value * value)  
@@ -33,15 +34,18 @@ case class Percentage(value: BigDecimal) extends AnyVal {
 object Percentage {
   val Zero = Percentage(BigDecimal("0"))
 
-  implicit val percentageSpireField: Field[Percentage] = {
+  given percentageEncoder: Encoder[Percentage] = Encoder.forProduct1("value")(_.value)
+  given percentageDecoder: Decoder[Percentage] = Decoder.forProduct1[Percentage, BigDecimal]("value")(Percentage(_))
+
+  given percentageSpireField: Field[Percentage] = {
     import spire.std.bigDecimal._
     Field[BigDecimal].imap(Percentage.apply)(_.value)
   }
-  implicit def percentageNumeric(implicit u: Numeric[BigDecimal]): Numeric[Percentage] =
+  given percentageNumeric(using u: Numeric[BigDecimal]): Numeric[Percentage] =
     u.imap(Percentage.apply)(_.value)
-  implicit val percentageCatsOrder: cats.Order[Percentage] = cats.Order.fromOrdering(percentageNumeric)
+  given percentageCatsOrder: cats.Order[Percentage] = cats.Order.fromOrdering(percentageNumeric)
 
-  def apply(in: String): Percentage = Percentage(in)  
+  def apply(in: String): Percentage = Percentage(BigDecimal(in))  
 }
 
 object PercentageStr {

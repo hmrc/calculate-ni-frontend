@@ -17,7 +17,7 @@
 package eoi
 
 import java.time.LocalDate
-import spire.implicits._
+import spire.implicits.*
 import spire.math.Interval
 
 /** Class 1 NICs are earnings related contributions paid by employed

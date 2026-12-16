@@ -22,10 +22,10 @@ import java.time.LocalDate
 import scala.language.implicitConversions
 
 package object frontend {
-  implicit def convertDate(in: js.Date): LocalDate =
+  given convertDate: Conversion[js.Date, LocalDate] = in =>
     LocalDate.of(in.getFullYear().toInt, in.getMonth().toInt + 1, in.getDate().toInt)
 
-  implicit def convertDateBack(in: LocalDate): js.Date =
+  given convertDateBack: Conversion[LocalDate, js.Date] = in =>
     new js.Date(in.getYear, in.getMonthValue - 1, in.getDayOfMonth)
 
 }

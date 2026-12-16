@@ -17,9 +17,10 @@
 package eoi
 
 import spire.math.Interval
-import spire.math.interval._
+import spire.math.interval.*
 import spire.algebra.Field
-import cats.syntax.either._
+import cats.syntax.either.*
+import io.circe.*
 
 case class Money(value: BigDecimal) extends AnyVal {
   def *(int: Int): Money = Money(value * int)
@@ -63,15 +64,18 @@ case class Money(value: BigDecimal) extends AnyVal {
 
 object Money {
   val Zero = Money(BigDecimal("0"))
-  implicit val moneySpireField: Field[Money] = {
-    import spire.std.bigDecimal._
+  given moneySpireField: Field[Money] = {
+    import spire.std.bigDecimal.*
     Field[BigDecimal].imap(Money.apply)(_.value)
   }
-  implicit def moneyNumeric(implicit u: Numeric[BigDecimal]): Numeric[Money] =
+  given moneyNumeric(using u: Numeric[BigDecimal]): Numeric[Money] =
     u.imap(Money.apply)(_.value)
-  implicit val moneyCatsOrder: cats.Order[Money] = cats.Order.fromOrdering(moneyNumeric)
+  given moneyCatsOrder: cats.Order[Money] = cats.Order.fromOrdering(moneyNumeric)
 
-  def apply(in: String): Money = Money(in)
+  given moneyEncoder: Encoder[Money] = Encoder.forProduct1("value")(_.value)
+  given moneyDecoder: Decoder[Money] = Decoder.forProduct1[Money, BigDecimal]("value")(Money(_))
+
+  def apply(in: String): Money = Money(BigDecimal(in))
   
 }
 

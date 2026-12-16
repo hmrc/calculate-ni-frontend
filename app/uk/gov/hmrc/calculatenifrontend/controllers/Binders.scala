@@ -21,8 +21,8 @@ import java.time.LocalDate
 
 package object Binders {
 
-  implicit def localDate(
-    implicit stringBinder: QueryStringBindable[String]
-  ): AnyRef with QueryStringBindable[LocalDate] = stringBinder.transform(LocalDate.parse, { x: LocalDate => x.toString})
+  given localDate(
+    using stringBinder: QueryStringBindable[String]
+  ): QueryStringBindable[LocalDate] = stringBinder.transform(LocalDate.parse, { (x: LocalDate) => x.toString})
 
 }

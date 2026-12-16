@@ -17,11 +17,11 @@
 package eoi
 
 import spire.math.Interval
-import cats.syntax.applicative._
-import cats.syntax.traverse._
-import cats.instances.list._
-import cats.syntax.apply._
-import spire.implicits._
+import cats.syntax.applicative.*
+import cats.syntax.traverse.*
+import cats.instances.list.*
+import cats.syntax.apply.*
+import spire.implicits.*
 import spire.math.interval.{Bound, Closed, EmptyBound, Open, Unbound, ValueBound}
 import java.time.LocalDate
 
@@ -201,7 +201,7 @@ case class ClassOneRowOutput(
 
   lazy val displaySummaryBands = {
     config.toList.sortBy(_._2.year.lowerValue.getOrElse(Money.Zero)).flatMap{
-      case (bandId, bandDefinition) =>
+      case (_, bandDefinition) =>
         bandDefinition.summaryName match { 
           case Some(sn) if matchCategory(category, bandDefinition.summaryCategories.toList) =>
             List(ClassOneRowOutputBand(sn, bandDefinition))
@@ -212,7 +212,7 @@ case class ClassOneRowOutput(
 
   lazy val displaySummaryContributionBands = {
     config.toList.sortBy(_._2.year.lowerValue.getOrElse(Money.Zero)).flatMap{
-      case (bandId, bandDefinition) =>
+      case (_, bandDefinition) =>
         bandDefinition.summaryContributionsName match { 
           case Some(sn) if matchCategory(category, bandDefinition.summaryContributionsCategories.toList) =>
             List(ClassOneRowOutputBand(sn, bandDefinition))

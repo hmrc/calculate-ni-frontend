@@ -16,16 +16,16 @@
 
 package eoi
 
-import cats.implicits._
-import org.scalacheck._
-import org.scalacheck.cats.implicits._
+import cats.implicits.*
+import org.scalacheck.*
+import org.scalacheck.cats.implicits.*
 import spire.math.Interval
 import java.time.LocalDate
 
 trait ArbitraryInstances extends DeriveArbitrary {
 
-  implicit def arbInterval[T](
-    implicit arbT: Arbitrary[T],
+  given arbInterval[T](
+    using arbT: Arbitrary[T],
     order: _root_.cats.Order[T]
   ): Arbitrary[Interval[T]] = Arbitrary{
     val gen = arbT.arbitrary;
@@ -36,12 +36,21 @@ trait ArbitraryInstances extends DeriveArbitrary {
     }
   }
 
-  implicit val arbPercent: Arbitrary[Percentage] =
+  given arbPercent: Arbitrary[Percentage] =
     Arbitrary(Gen.choose(0.0, 100.0).map(Percentage(_)))
 
 
-  implicit val arbLocalDate: Arbitrary[LocalDate] = Arbitrary{
+  given arbLocalDate: Arbitrary[LocalDate] = Arbitrary{
     Gen.choose(1L,20000L).map(LocalDate.ofEpochDay)
   }
+  
+  given arbMoney: Arbitrary[Money] =
+    Arbitrary(Arbitrary.arbitrary[BigDecimal].map(Money(_)))
+
+  given arbVagueRateDefinition: Arbitrary[RateDefinition.VagueRateDefinition] =
+    autoDerived[RateDefinition.VagueRateDefinition]
+
+  given arbConfigurationPeriod: Arbitrary[ConfigurationPeriod] =
+    autoDerived[ConfigurationPeriod]
 
 }

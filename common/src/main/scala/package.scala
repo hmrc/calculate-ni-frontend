@@ -16,7 +16,7 @@
 
 import algebra.Order
 import spire.math.Interval
-import spire.math.interval._
+import spire.math.interval.*
 import spire.implicits._
 import spire.algebra.{Eq, Field}
 
@@ -137,10 +137,10 @@ package object eoi extends spire.syntax.FieldSyntax {
       value.collectFirst{case (k,v) if k.contains(in) => v}
 
     def findAt(in: K)(implicit o: spire.algebra.Order[K]): Option[(Interval[K],V)] =
-      value.find{case (k,v) => k.contains(in)}
+      value.find{case (k, _) => k.contains(in)}
   }
 
-  implicit val localDateSpireOrdering: Order[LocalDate] = new spire.algebra.Order[LocalDate] {
+  given localDateSpireOrdering: Order[LocalDate] = new spire.algebra.Order[LocalDate] {
     // for some reason fromOrdered doesn't resolve when using >= for example
     // probably something to do with cats/spire interop
     def compare(x: LocalDate, y: LocalDate): Int = x.toEpochDay compare y.toEpochDay
@@ -272,9 +272,9 @@ package object eoi extends spire.syntax.FieldSyntax {
     def dedupPreserveOrder: List[A] = collection.mutable.LinkedHashSet(in:_*).toList
   }
 
-  implicit val orderLocalDate: Ordering[LocalDate] = Ordering.by(_.toEpochDay)
+  given orderLocalDate: Ordering[LocalDate] = Ordering.by(_.toEpochDay)
 
-  implicit def orderInterval[A](implicit suborder: Ordering[A]): Ordering[Interval[A]] =
+  given orderInterval[A](using suborder: Ordering[A]): Ordering[Interval[A]] =
     new Ordering[Interval[A]] {
       import spire.math.interval._
 
@@ -301,8 +301,8 @@ package object eoi extends spire.syntax.FieldSyntax {
       }
     }
 
-  implicit val catsOrderDateInterval: Order[Interval[LocalDate]] =
-    cats.Order.fromOrdering(orderInterval[LocalDate](orderLocalDate))
+  given catsOrderDateInterval: Order[Interval[LocalDate]] =
+    cats.Order.fromOrdering(orderInterval[LocalDate](using orderLocalDate))
 
   implicit class RichLocalDate(val value: LocalDate) extends AnyVal {
 

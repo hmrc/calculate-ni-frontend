@@ -17,15 +17,16 @@
 @import uk.gov.hmrc.hmrcfrontend.views.viewmodels.hmrcstandardpage.HmrcStandardPageParams
 @import uk.gov.hmrc.calculatenifrontend.views.html.templates.HmrcAdminPage
 @import uk.gov.hmrc.hmrcfrontend.views.viewmodels.hmrcstandardpage.TemplateOverrides
+@import scala.annotation.unused
 
 @this(
   hmrcAdminPage: HmrcAdminPage
 )
 
 @(pageTitle: Option[String] = None,
-  headBlock: Option[Html] = None,
+  @unused headBlock: Option[Html] = None,
   scriptsBlock: Option[Html] = None,
-  beforeContentBlock: Option[Html] = None
+  @unused beforeContentBlock: Option[Html] = None
 )(contentBlock: Html)(implicit request: RequestHeader, messages: Messages)
 
 @head = {

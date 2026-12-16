@@ -19,18 +19,18 @@ package eoi
 import cats.data.Validated.Invalid
 import cats.data.{Validated, ValidatedNel}
 import cats.kernel.Semigroup
-import cats.instances.list._
-import cats.syntax.traverse._
-import cats.syntax.apply._
+import cats.instances.list.*
+import cats.syntax.traverse.*
+import cats.syntax.apply.*
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import pureconfig.{ConfigReader, ConfigSource}
-import eoi.Class1Band._
+import eoi.Class1Band.*
 import ConfigLoader.moneyReader
 
 class UnofficialDefermentSpec extends AnyWordSpec with Matchers {
 
-  import eoi.UnofficialDefermentSpec._
+  import eoi.UnofficialDefermentSpec.*
 
   val tests: List[Test] =
     ConfigSource
@@ -196,7 +196,7 @@ object UnofficialDefermentSpec {
 
   case class Tests(tests: List[Test])
 
-  implicit val rowReader: ConfigReader[Row] =
+  given rowReader: ConfigReader[Row] =
     ConfigReader.forProduct14(
       "id",
       "category",
@@ -214,7 +214,7 @@ object UnofficialDefermentSpec {
       "if-not-ud"
     )(Row(_, _, _, _, _ ,_ ,_, _, _, _ ,_ ,_ ,_, _))
 
-  implicit val testReadereader: ConfigReader[Test] =
+  given testReadereader: ConfigReader[Test] =
     ConfigReader.forProduct12(
       "description",
       "tax-year",
@@ -230,9 +230,9 @@ object UnofficialDefermentSpec {
       "if-not-ud"
     )(Test(_, _, _, _ ,_ ,_, _, _, _ ,_ ,_, _))
 
-  implicit val testsReader: ConfigReader[Tests] =
+  given testsReader: ConfigReader[Tests] =
     ConfigReader.forProduct1("tests")(Tests(_))
 
-  implicit val unitSemiGroup: Semigroup[Unit] =   Semigroup.instance[Unit]{ case _ => () }
+  given unitSemiGroup: Semigroup[Unit] =   Semigroup.instance[Unit]{ case _ => () }
 
 }
