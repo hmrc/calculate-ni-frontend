@@ -10,9 +10,10 @@ val moveReact                = taskKey[Int]("move the compiled react application
 val build                    = taskKey[Unit]("Copy JS and Config to react app")
 
 val appName = "calculate-ni-frontend"
-val scalaLanguageVersion = "2.13.18"
-val bootstrapVersion = "10.8.0"
+val scalaLanguageVersion = "3.3.7"
+val bootstrapVersion = "10.9.0"
 val catsVersion = "2.13.0"
+val pureconfigVersion = "0.17.12"
 
 installReactDependencies := {
   val result = JavaScriptBuild.npmProcess(reactDirectory.value, "ci").run().exitValue()
@@ -63,8 +64,9 @@ lazy val microservice = Project(appName, file("."))
     scalaVersion                     := scalaLanguageVersion,
     libraryDependencies              ++= Seq(
       "uk.gov.hmrc"           %% "bootstrap-frontend-play-30" % bootstrapVersion,
-      "uk.gov.hmrc"           %% "play-frontend-hmrc-play-30" % "13.16.0",
-      "com.github.pureconfig" %% "pureconfig"                 % "0.17.10",
+      "uk.gov.hmrc"           %% "play-frontend-hmrc-play-30" % "13.19.0",
+      "com.github.pureconfig" %% "pureconfig-core"            % pureconfigVersion,
+      "com.github.pureconfig" %% "pureconfig-generic-scala3"  % pureconfigVersion,
       "org.typelevel"         %% "cats-core"                  % catsVersion,
       "org.typelevel"         %% "spire"                      % "0.18.0"
     ),
@@ -78,7 +80,7 @@ lazy val microservice = Project(appName, file("."))
       "com.github.tototoshi" %% "scala-csv"              % "2.0.0",
       "org.scalatestplus"    %% "scalacheck-1-17"        % "3.2.18.0",
       "com.propensive"       %% "magnolia"               % "0.17.0",
-      "io.chrisdavenport"    %% "cats-scalacheck"        % "0.3.2",
+      "io.chrisdavenport"    %% "cats-scalacheck"        % "0.5.0",
       "com.vladsch.flexmark" %  "flexmark-all"           % "0.64.8"
     ).map(_ % Test),
     TwirlKeys.templateImports ++= Seq(
@@ -99,7 +101,7 @@ lazy val microservice = Project(appName, file("."))
     dist := (dist dependsOn moveReact).value
   )
 
-val circeVersion = "0.14.16"
+val circeVersion = "0.14.17"
 
 /** common components holding the logic of the calculation */
 lazy val common = sbtcrossproject.CrossPlugin.autoImport.crossProject(JSPlatform, JVMPlatform)
@@ -146,8 +148,7 @@ lazy val `frontend` = project
     scalaJSUseMainModuleInitializer := false,
     libraryDependencies ++= Seq(
       "org.scala-js" %%% "scalajs-dom" % "2.8.0",
-      "org.scala-js" %%% "scalajs-java-time" % "1.0.0",
-      "org.typelevel" %%% "simulacrum" % "1.0.1"
+      "org.scala-js" %%% "scalajs-java-time" % "1.0.0"
     ),
     scalaJSLinkerConfig ~= { _.withModuleKind(ModuleKind.ESModule) },
     scalaJSLinkerConfig ~= (_.withESFeatures(_.withESVersion(ESVersion.ES2022))),

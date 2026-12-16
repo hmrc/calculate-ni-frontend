@@ -20,6 +20,7 @@ import spire.math.Interval
 import spire.math.interval._
 import spire.algebra.Field
 import cats.syntax.either._
+import io.circe._
 
 case class Money(value: BigDecimal) extends AnyVal {
   def *(int: Int): Money = Money(value * int)
@@ -70,6 +71,9 @@ object Money {
   implicit def moneyNumeric(implicit u: Numeric[BigDecimal]): Numeric[Money] =
     u.imap(Money.apply)(_.value)
   implicit val moneyCatsOrder: cats.Order[Money] = cats.Order.fromOrdering(moneyNumeric)
+
+  implicit lazy val moneyEncoder: Encoder[Money] = Encoder.forProduct1("value")(_.value)
+  implicit lazy val moneyDecoder: Decoder[Money] = Decoder.forProduct1[Money, BigDecimal]("value")(Money(_))
 
   def apply(in: String): Money = Money(in)
   
