@@ -18,9 +18,17 @@ package eoi
 package frontend
 
 import scala.scalajs.js
-import simulacrum._
-import scala.language.implicitConversions
 
-@typeclass trait JsObjectAdapter[A] {
+trait JsObjectAdapter[A] {
   def toJSObject(in: A): js.Object
+}
+
+object JsObjectAdapter {
+
+  def apply[A](implicit instance: JsObjectAdapter[A]): JsObjectAdapter[A] = instance
+
+  object ops {
+    extension [A](value: A)(using adapter: JsObjectAdapter[A])
+      def toJSObject: js.Object = adapter.toJSObject(value)
+  }
 }

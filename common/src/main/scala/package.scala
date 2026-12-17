@@ -137,7 +137,7 @@ package object eoi extends spire.syntax.FieldSyntax {
       value.collectFirst{case (k,v) if k.contains(in) => v}
 
     def findAt(in: K)(implicit o: spire.algebra.Order[K]): Option[(Interval[K],V)] =
-      value.find{case (k,v) => k.contains(in)}
+      value.find{case (k, _) => k.contains(in)}
   }
 
   implicit val localDateSpireOrdering: Order[LocalDate] = new spire.algebra.Order[LocalDate] {

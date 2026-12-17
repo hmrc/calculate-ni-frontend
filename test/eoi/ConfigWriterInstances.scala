@@ -25,7 +25,7 @@ import java.time.format.DateTimeFormatter
 import java.time.LocalDate
 import pureconfig.configurable._
 import spire.math.Interval
-import pureconfig.generic.auto._
+import pureconfig.generic.semiauto._
 
 /** Utility classes for converting configuration objects back into their HOCON format again.
   * This started out life as part of the config-importer subproject which was used to generate
@@ -183,7 +183,15 @@ object ConfigWriterInstances {
     }
 
   }
-  val confPeriodUnordered: ConfigWriter[ConfigurationPeriod] = ConfigWriter[ConfigurationPeriod]
+  lazy val confPeriodUnordered: ConfigWriter[ConfigurationPeriod] = deriveWriter[ConfigurationPeriod]
+
+  implicit lazy val limitWriter: ConfigWriter[Limit] = deriveWriter[Limit]
+  implicit lazy val grossPayExceptionWriter: ConfigWriter[GrossPayException] = deriveWriter[GrossPayException]
+  implicit lazy val classTwoRatesWriter: ConfigWriter[ClassTwoRates] = deriveWriter[ClassTwoRates]
+  implicit lazy val classTwoVagueWriter: ConfigWriter[ClassTwo.ClassTwoVague] = deriveWriter[ClassTwo.ClassTwoVague]
+  implicit lazy val classThreeVagueWriter: ConfigWriter[ClassThree.ClassThreeVague] = deriveWriter[ClassThree.ClassThreeVague]
+  implicit lazy val classFourWriter: ConfigWriter[ClassFour] = deriveWriter[ClassFour]
+  implicit lazy val taxYearBandLimitsWriter: ConfigWriter[TaxYearBandLimits] = deriveWriter[TaxYearBandLimits]
 
   implicit val configurationWriter: ConfigWriter[eoi.Configuration] =
     ConfigWriter[Map[String, ConfigValue]].contramap[eoi.Configuration] {

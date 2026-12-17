@@ -37,12 +37,11 @@ class ConfigurationSpec extends AnyFunSpec with ScalaCheckPropertyChecks with Ar
 
   describe("A random configuration") {
     it("should be convertible into JSON and back without loss") {
-      forAll { c: Configuration =>
-        {
-          val json = EoiJsonEncoding.toJson(c).toString
-          EoiJsonEncoding.fromJson(json) match {
-            case Right(x) => assert(c === x, "JSON Encoding roundtrip")
-            case _ => fail("Failed to convert JSON to config")
+      forAll { (c: Configuration) => {
+        val json = EoiJsonEncoding.toJson(c).toString
+        EoiJsonEncoding.fromJson(json) match {
+          case Right(x) => assert(c === x, "JSON Encoding roundtrip")
+          case _ => fail("Failed to convert JSON to config")
           }
         }
       }

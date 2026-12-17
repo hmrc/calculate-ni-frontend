@@ -31,7 +31,7 @@ case class FileWatcher(file: String)(action: Path => Unit)(implicit ec: Executio
     while (poll) {
       val key = watchService.take()
       val events = key.pollEvents.asScala.toList
-      events.map { ev: WatchEvent[_] =>
+      events.map { (ev: WatchEvent[_]) =>
         val eventFile = ev.context().asInstanceOf[Path]
         if (eventFile == filePath) { action(eventFile) }
       }

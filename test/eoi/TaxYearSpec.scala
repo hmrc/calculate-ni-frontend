@@ -28,7 +28,7 @@ class TaxYearSpec extends AnyFunSpec with ScalaCheckPropertyChecks with Arbitrar
 
   describe("TaxYear") {
     it("for any LocalDate (d) - TaxYear(d).start ≤ d ≤ TaxYear(d).end") {
-      forAll { d: LocalDate =>
+      forAll { (d: LocalDate) =>
         assert(TaxYear(d).start <= d)
         assert(d <= TaxYear(d).end)
       }

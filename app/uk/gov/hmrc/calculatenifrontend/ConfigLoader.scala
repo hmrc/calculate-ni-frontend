@@ -23,7 +23,7 @@ import java.time.format.DateTimeFormatter
 import pureconfig._
 import pureconfig.configurable._
 import pureconfig.error._
-import pureconfig.generic.auto._
+import pureconfig.generic.semiauto._
 import scala.util.control.NonFatal
 import spire.algebra.Order
 import spire.math.Interval
@@ -93,6 +93,19 @@ object ConfigLoader {
       case e => Left(CannotConvert(e.toString, "Interval", "Invalid Interval"))
     }
   }
+
+  implicit lazy val limitReader: ConfigReader[Limit] = deriveReader[Limit]
+  implicit lazy val grossPayExceptionReader: ConfigReader[GrossPayException] = deriveReader[GrossPayException]
+  implicit lazy val rateDefinitionReader: ConfigReader[RateDefinition] = deriveReader[RateDefinition]
+  implicit lazy val vagueRateDefinitionReader: ConfigReader[RateDefinition.VagueRateDefinition] = deriveReader[RateDefinition.VagueRateDefinition]
+  implicit lazy val classTwoRatesReader: ConfigReader[ClassTwoRates] = deriveReader[ClassTwoRates]
+  implicit lazy val classTwoBaseReader: ConfigReader[ClassTwo] = deriveReader[ClassTwo]
+  implicit lazy val classTwoVagueReader: ConfigReader[ClassTwo.ClassTwoVague] = deriveReader[ClassTwo.ClassTwoVague]
+  implicit lazy val classThreeBaseReader: ConfigReader[ClassThree] = deriveReader[ClassThree]
+  implicit lazy val classThreeVagueReader: ConfigReader[ClassThree.ClassThreeVague] = deriveReader[ClassThree.ClassThreeVague]
+  implicit lazy val classFourBaseReader: ConfigReader[ClassFour] = deriveReader[ClassFour]
+  implicit lazy val taxYearBandLimitsReader: ConfigReader[TaxYearBandLimits] = deriveReader[TaxYearBandLimits]
+  implicit lazy val configurationPeriodReader: ConfigReader[ConfigurationPeriod] = deriveReader[ConfigurationPeriod]
 
   implicit val periodMapReader: ConfigReader[Map[Interval[LocalDate], Map[String, RateDefinition]]] = anyMapReader[Interval[LocalDate], Map[String, RateDefinition]]
   implicit val classTwoReader: ConfigReader[Map[Interval[LocalDate], ClassTwo]] = anyMapReader[Interval[LocalDate], ClassTwo]

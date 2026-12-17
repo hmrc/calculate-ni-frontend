@@ -16,7 +16,7 @@
 
 package eoi
 
-import io.circe._, io.circe.generic.auto._, io.circe.parser._, io.circe.syntax._
+import io.circe._, io.circe.generic.semiauto._, io.circe.parser._, io.circe.syntax._
 import java.time.LocalDate
 import spire.math.Interval
 import spire.math.interval._
@@ -67,6 +67,39 @@ object EoiJsonEncoding {
   }
 
   implicit def charKeyEncoder: KeyEncoder[Char] = implicitly[KeyEncoder[String]].contramap(_.toString)
+
+  implicit lazy val classFourEncoder: Encoder[ClassFour] = deriveEncoder[ClassFour]
+  implicit lazy val classFourDecoder: Decoder[ClassFour] = deriveDecoder[ClassFour]
+
+  implicit lazy val intervalMoneyEncoder: Encoder[Interval[Money]] = deriveEncoder[Interval[Money]]
+  implicit lazy val intervalMoneyDecoder: Decoder[Interval[Money]] = deriveDecoder[Interval[Money]]
+
+  implicit lazy val limitEncoder: Encoder[Limit] = deriveEncoder[Limit]
+  implicit lazy val limitDecoder: Decoder[Limit] = deriveDecoder[Limit]
+
+  implicit lazy val classTwoRatesEncoder: Encoder[ClassTwoRates] = deriveEncoder[ClassTwoRates]
+  implicit lazy val classTwoRatesDecoder: Decoder[ClassTwoRates] = deriveDecoder[ClassTwoRates]
+
+  implicit lazy val taxYearBandLimitsEncoder: Encoder[TaxYearBandLimits] = deriveEncoder[TaxYearBandLimits]
+  implicit lazy val taxYearBandLimitsDecoder: Decoder[TaxYearBandLimits] = deriveDecoder[TaxYearBandLimits]
+
+  implicit lazy val grossPayExceptionEncoder: Encoder[GrossPayException] = deriveEncoder[GrossPayException]
+  implicit lazy val grossPayExceptionDecoder: Decoder[GrossPayException] = deriveDecoder[GrossPayException]
+
+  implicit lazy val vagueRateDefinitionEncoder: Encoder[RateDefinition.VagueRateDefinition] = deriveEncoder[RateDefinition.VagueRateDefinition]
+  implicit lazy val vagueRateDefinitionDecoder: Decoder[RateDefinition.VagueRateDefinition] = deriveDecoder[RateDefinition.VagueRateDefinition]
+
+  implicit lazy val classTwoVagueEncoder: Encoder[ClassTwo.ClassTwoVague] = deriveEncoder[ClassTwo.ClassTwoVague]
+  implicit lazy val classTwoVagueDecoder: Decoder[ClassTwo.ClassTwoVague] = deriveDecoder[ClassTwo.ClassTwoVague]
+
+  implicit lazy val classThreeVagueEncoder: Encoder[ClassThree.ClassThreeVague] = deriveEncoder[ClassThree.ClassThreeVague]
+  implicit lazy val classThreeVagueDecoder: Decoder[ClassThree.ClassThreeVague] = deriveDecoder[ClassThree.ClassThreeVague]
+
+  implicit lazy val configurationPeriodEncoder: Encoder[ConfigurationPeriod] = deriveEncoder[ConfigurationPeriod]
+  implicit lazy val configurationPeriodDecoder: Decoder[ConfigurationPeriod] = deriveDecoder[ConfigurationPeriod]
+
+  implicit lazy val configurationEncoder: Encoder[Configuration] = deriveEncoder[Configuration]
+  implicit lazy val configurationDecoder: Decoder[Configuration] = deriveDecoder[Configuration]
 
   def toJson(in: Configuration): Json = in.asJson
 
