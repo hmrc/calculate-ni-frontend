@@ -11,7 +11,7 @@ val build                    = taskKey[Unit]("Copy JS and Config to react app")
 
 val appName = "calculate-ni-frontend"
 val scalaLanguageVersion = "3.3.7"
-val bootstrapVersion = "10.9.0"
+val bootstrapVersion = "10.10.0"
 val catsVersion = "2.13.0"
 val pureconfigVersion = "0.17.12"
 
@@ -76,13 +76,14 @@ lazy val microservice = Project(appName, file("."))
       "io.circe" %%% "circe-parser"
     ).map(_ % circeVersion),
     libraryDependencies              ++= Seq(
-      "uk.gov.hmrc"          %% "bootstrap-test-play-30" % bootstrapVersion,
-      "com.github.tototoshi" %% "scala-csv"              % "2.0.0",
-      "org.scalatestplus"    %% "scalacheck-1-17"        % "3.2.18.0",
-      "com.propensive"       %% "magnolia"               % "0.17.0",
-      "io.chrisdavenport"    %% "cats-scalacheck"        % "0.5.0",
-      "com.vladsch.flexmark" %  "flexmark-all"           % "0.64.8"
+      "uk.gov.hmrc"                  %% "bootstrap-test-play-30" % bootstrapVersion,
+      "com.github.tototoshi"         %% "scala-csv"              % "2.0.0",
+      "org.scalatestplus"            %% "scalacheck-1-17"        % "3.2.18.0",
+      "com.softwaremill.magnolia1_3" %% "magnolia"               % "1.3.24",
+      "io.chrisdavenport"            %% "cats-scalacheck"        % "0.5.0",
+      "com.vladsch.flexmark"         %  "flexmark-all"           % "0.64.8"
     ).map(_ % Test),
+    dependencyOverrides += "org.scala-lang" %% "scala3-library" % scalaLanguageVersion,
     TwirlKeys.templateImports ++= Seq(
       "uk.gov.hmrc.calculatenifrontend.config.AppConfig",
       "uk.gov.hmrc.hmrcfrontend.views.html.components._",
@@ -146,9 +147,10 @@ lazy val `frontend` = project
       "-Wconf:cat=unused-imports&src=html/.*:s"
     ),
     scalaJSUseMainModuleInitializer := false,
+    dependencyOverrides += "org.scala-lang" %%% "scala3-library" % scalaLanguageVersion,
     libraryDependencies ++= Seq(
-      "org.scala-js" %%% "scalajs-dom" % "2.8.0",
-      "org.scala-js" %%% "scalajs-java-time" % "1.0.0"
+      "org.scala-js"      %%% "scalajs-dom" % "2.8.0",
+      "io.github.cquiroz" %%% "scala-java-time" % "2.7.0"
     ),
     scalaJSLinkerConfig ~= { _.withModuleKind(ModuleKind.ESModule) },
     scalaJSLinkerConfig ~= (_.withESFeatures(_.withESVersion(ESVersion.ES2022))),
