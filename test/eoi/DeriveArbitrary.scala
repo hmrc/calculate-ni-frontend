@@ -16,26 +16,19 @@
 
 package eoi
 
-import magnolia._
+import magnolia1._
 import org.scalacheck.Gen.Parameters
 import org.scalacheck.rng.Seed
 import org.scalacheck.{Arbitrary, Gen}
 
-import scala.language.experimental.macros
-
 /** Borrowed from [[https://github.com/laurence-bird/scalacheck-magnolia]] */
-trait DeriveArbitrary {
+trait DeriveArbitrary extends AutoDerivation[Arbitrary] {
   /** Parameters to configure scalacheck generators */
   implicit def parameters: Parameters
 
-  /** binds the Magnolia macro to this derivation object */
-  implicit def gen[T]: Arbitrary[T] = macro Magnolia.gen[T]
-  /** type constructor for new instances of the typeclass */
-  type Typeclass[T] = Arbitrary[T]
-
-  /** defines how new Arbitrary typeclasses for nested case classes should be constructed */
-  def combine[T](ctx: CaseClass[Arbitrary, T]): Arbitrary[T] = {
-     def t: T = ctx.construct { param: Param[Typeclass, T] =>
+  /** defines how new Arbitrary type classes for nested case classes should be constructed */
+  override def join[T](ctx: CaseClass[Arbitrary, T]): Arbitrary[T] = {
+    def t: T = ctx.construct { param =>
       param
         .typeclass
         .arbitrary
@@ -45,7 +38,7 @@ trait DeriveArbitrary {
   }
 
   /** Given a sealed trait, picks a random Arbitrary instance for one of the elements*/
-  def dispatch[T](ctx: SealedTrait[Arbitrary, T]): Arbitrary[T] = {
+  override def split[T](ctx: SealedTrait[Arbitrary, T]): Arbitrary[T] = {
     import scala.util.Random
     /** Pick a random instance of the sealed trait to summon an arbitrary for */
 

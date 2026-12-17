@@ -43,5 +43,14 @@ trait ArbitraryInstances extends DeriveArbitrary {
   implicit val arbLocalDate: Arbitrary[LocalDate] = Arbitrary{
     Gen.choose(1L,20000L).map(LocalDate.ofEpochDay)
   }
+  
+  implicit val arbMoney: Arbitrary[Money] =
+    Arbitrary(Arbitrary.arbitrary[BigDecimal].map(Money(_)))
+
+  implicit lazy val arbVagueRateDefinition: Arbitrary[RateDefinition.VagueRateDefinition] =
+    autoDerived[RateDefinition.VagueRateDefinition]
+
+  implicit lazy val arbConfigurationPeriod: Arbitrary[ConfigurationPeriod] =
+    autoDerived[ConfigurationPeriod]
 
 }

@@ -120,6 +120,7 @@ lazy val common = sbtcrossproject.CrossPlugin.autoImport.crossProject(JSPlatform
       "org.typelevel" %%% "cats-core" % catsVersion,
       "org.typelevel" %%% "spire" % "0.18.0"
     ),
+    dependencyOverrides += "org.scala-lang" %%% "scala3-library" % scalaLanguageVersion,
     scalacOptions -= "-Xfatal-warnings",
     scalacOptions += "-Xlint:-byname-implicit",
     scalacOptions += "-Ymacro-annotations",
@@ -147,11 +148,11 @@ lazy val `frontend` = project
       "-Wconf:cat=unused-imports&src=html/.*:s"
     ),
     scalaJSUseMainModuleInitializer := false,
-    dependencyOverrides += "org.scala-lang" %%% "scala3-library" % scalaLanguageVersion,
     libraryDependencies ++= Seq(
       "org.scala-js"      %%% "scalajs-dom" % "2.8.0",
       "io.github.cquiroz" %%% "scala-java-time" % "2.7.0"
     ),
+    dependencyOverrides += "org.scala-lang" %%% "scala3-library" % scalaLanguageVersion,
     scalaJSLinkerConfig ~= { _.withModuleKind(ModuleKind.ESModule) },
     scalaJSLinkerConfig ~= (_.withESFeatures(_.withESVersion(ESVersion.ES2022))),
     publish := {},
