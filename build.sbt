@@ -89,12 +89,12 @@ lazy val microservice = Project(appName, file("."))
       "uk.gov.hmrc.hmrcfrontend.views.html.components._",
     ),
     play.sbt.routes.RoutesKeys.routesImport += "uk.gov.hmrc.calculatenifrontend.controllers.Binders._",
-    scalacOptions += "-Xlint:-byname-implicit",
     scalacOptions ++= Seq(
       "-feature",
       "-Wconf:src=routes/.*:s",
-      "-Wconf:cat=unused-imports&src=html/.*:s"
+      "-Wconf:msg=unused import&src=html/.*:s"
     ),
+    Compile / scalacOptions ~= (_.distinct),
     PlayKeys.playDefaultPort := 8668,
     reactDirectory := (Compile / baseDirectory) { _ /"react" }.value,
     Compile / unmanagedSourceDirectories ++= (common.jvm / (Compile / unmanagedSourceDirectories)).value,
@@ -122,13 +122,8 @@ lazy val common = sbtcrossproject.CrossPlugin.autoImport.crossProject(JSPlatform
     ),
     dependencyOverrides += "org.scala-lang" %%% "scala3-library" % scalaLanguageVersion,
     scalacOptions -= "-Xfatal-warnings",
-    scalacOptions += "-Xlint:-byname-implicit",
-    scalacOptions += "-Ymacro-annotations",
-    scalacOptions ++= Seq(
-      "-feature",
-      "-Wconf:src=routes/.*:s",
-      "-Wconf:cat=unused-imports&src=html/.*:s"
-    ),
+    scalacOptions += "-feature",
+    Compile / scalacOptions ~= (_.distinct),
     publish := {},
     publishLocal := {}
   )
@@ -140,13 +135,11 @@ lazy val `frontend` = project
     scalaVersion := scalaLanguageVersion,
     majorVersion := 0,
     scalacOptions -= "-Xfatal-warnings",
-    scalacOptions += "-Xlint:-byname-implicit",
-    scalacOptions += "-Ymacro-annotations",
     scalacOptions ++= Seq(
       "-feature",
-      "-Wconf:src=routes/.*:s",
-      "-Wconf:cat=unused-imports&src=html/.*:s"
+      "-Wconf:msg=unused private member:s"
     ),
+    Compile / scalacOptions ~= (_.distinct),
     scalaJSUseMainModuleInitializer := false,
     libraryDependencies ++= Seq(
       "org.scala-js"      %%% "scalajs-dom" % "2.8.0",

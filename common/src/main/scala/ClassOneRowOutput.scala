@@ -201,7 +201,7 @@ case class ClassOneRowOutput(
 
   lazy val displaySummaryBands = {
     config.toList.sortBy(_._2.year.lowerValue.getOrElse(Money.Zero)).flatMap{
-      case (bandId, bandDefinition) =>
+      case (_, bandDefinition) =>
         bandDefinition.summaryName match { 
           case Some(sn) if matchCategory(category, bandDefinition.summaryCategories.toList) =>
             List(ClassOneRowOutputBand(sn, bandDefinition))
@@ -212,7 +212,7 @@ case class ClassOneRowOutput(
 
   lazy val displaySummaryContributionBands = {
     config.toList.sortBy(_._2.year.lowerValue.getOrElse(Money.Zero)).flatMap{
-      case (bandId, bandDefinition) =>
+      case (_, bandDefinition) =>
         bandDefinition.summaryContributionsName match { 
           case Some(sn) if matchCategory(category, bandDefinition.summaryContributionsCategories.toList) =>
             List(ClassOneRowOutputBand(sn, bandDefinition))

@@ -45,7 +45,7 @@ object Percentage {
     u.imap(Percentage.apply)(_.value)
   implicit val percentageCatsOrder: cats.Order[Percentage] = cats.Order.fromOrdering(percentageNumeric)
 
-  def apply(in: String): Percentage = Percentage(in)  
+  def apply(in: String): Percentage = Percentage(BigDecimal(in))  
 }
 
 object PercentageStr {

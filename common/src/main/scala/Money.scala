@@ -75,7 +75,7 @@ object Money {
   implicit lazy val moneyEncoder: Encoder[Money] = Encoder.forProduct1("value")(_.value)
   implicit lazy val moneyDecoder: Decoder[Money] = Decoder.forProduct1[Money, BigDecimal]("value")(Money(_))
 
-  def apply(in: String): Money = Money(in)
+  def apply(in: String): Money = Money(BigDecimal(in))
   
 }
 
