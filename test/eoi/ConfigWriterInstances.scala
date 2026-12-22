@@ -16,16 +16,16 @@
 
 package eoi
 
-import pureconfig._
-import pureconfig.syntax._
-import com.typesafe.config._
+import pureconfig.*
+import pureconfig.syntax.*
+import com.typesafe.config.*
 import com.typesafe.config.ConfigRenderOptions.defaults
-import scala.jdk.CollectionConverters._
+import scala.jdk.CollectionConverters.*
 import java.time.format.DateTimeFormatter
 import java.time.LocalDate
-import pureconfig.configurable._
+import pureconfig.configurable.*
 import spire.math.Interval
-import pureconfig.generic.auto._
+import pureconfig.generic.semiauto.*
 
 /** Utility classes for converting configuration objects back into their HOCON format again.
   * This started out life as part of the config-importer subproject which was used to generate
@@ -106,25 +106,25 @@ object ConfigWriterInstances {
   }
 
 
-  implicit def moneyWriter[A]: ConfigWriter[Money] =
+  given moneyWriter[A]: ConfigWriter[Money] =
     ConfigWriter[String].contramap{ _.toString.filterNot(_ == ',') }
 
-  implicit def percentageWriter[A]: ConfigWriter[Percentage] =
+  given percentageWriter[A]: ConfigWriter[Percentage] =
     ConfigWriter[String].contramap{ _.toString.filterNot(_ == ',') }
 
   val defaultRenderer =
     defaults.setJson(false).setOriginComments(false).setComments(false)
 
-  implicit def charBdWriter[A](implicit vr: ConfigWriter[A]): ConfigWriter[Map[Char, A]] =
+  given charBdWriter[A](using vr: ConfigWriter[A]): ConfigWriter[Map[Char, A]] =
     ConfigWriter[Map[String, A]].contramap{ x =>
       x.groupBy(_._2).view.mapValues(_.map(_._1).toList.sorted.mkString).toMap.map(_.swap)
     }
 
-  implicit val localDateWriter: ConfigWriter[LocalDate] =
+  given localDateWriter: ConfigWriter[LocalDate] =
     localDateConfigConvert(DateTimeFormatter.ISO_DATE)
 
   def intervalWriter[A](formatter: A => String): ConfigWriter[Interval[A]] = {
-    import spire.math.interval._
+    import spire.math.interval.*
     ConfigWriter[String].contramap{ x =>
       (x.lowerBound match {
         case Open(x) => "(" + formatter(x)
@@ -138,12 +138,12 @@ object ConfigWriterInstances {
     }
   }
 
-  implicit val moneyIntervalWriter: ConfigWriter[Interval[Money]] = intervalWriter[Money](_.toString)
+  given moneyIntervalWriter: ConfigWriter[Interval[Money]] = intervalWriter[Money](_.toString)
 
-  implicit val vagueRateDefinitionWriter: ConfigWriter[RateDefinition.VagueRateDefinition] =
+  given vagueRateDefinitionWriter: ConfigWriter[RateDefinition.VagueRateDefinition] =
     ConfigWriter[Map[String, ConfigValue]].contramap[RateDefinition.VagueRateDefinition] {
       rateDef =>
-      import rateDef._
+      import rateDef.*
       val m: List[Option[(String,ConfigValue)]] = List(
         year.filterNot(x => x.isPoint || x.isEmpty).map{r => "year" -> r.toConfig},
         month.filterNot(x => x.isPoint || x.isEmpty).map{r => "month" -> r.toConfig},
@@ -164,17 +164,17 @@ object ConfigWriterInstances {
       m.flatten.toMap
     }
 
-  implicit val confwriter_unofficialDeferment: ConfigWriter[Map[Class1Band, Map[Char, Percentage]]] =
+  given confwriter_unofficialDeferment: ConfigWriter[Map[Class1Band, Map[Char, Percentage]]] =
     ConfigWriter[Map[String, Map[Char, Percentage]]].contramap { data =>
       data.map{case (k,v) => (k.toString,v)}
     }
 
-  implicit val winterestOnLatePayment: ConfigWriter[Map[Interval[LocalDate], Percentage]] =
+  given winterestOnLatePayment: ConfigWriter[Map[Interval[LocalDate], Percentage]] =
     ConfigWriter[Map[String, Percentage]].contramap { data =>
       data.map{ case (k,v) => (k.toString.filterNot(_ == ' '),v) }
     }
 
-  implicit val confPeriod: ConfigWriter[ConfigurationPeriod] = new ConfigWriter[ConfigurationPeriod] {
+  given confPeriod: ConfigWriter[ConfigurationPeriod] = new ConfigWriter[ConfigurationPeriod] {
     def to(a: ConfigurationPeriod): ConfigValue = {
       confPeriodUnordered.to(a) match {
         case obj: ConfigObject => obj
@@ -183,9 +183,17 @@ object ConfigWriterInstances {
     }
 
   }
-  val confPeriodUnordered: ConfigWriter[ConfigurationPeriod] = ConfigWriter[ConfigurationPeriod]
+  lazy val confPeriodUnordered: ConfigWriter[ConfigurationPeriod] = deriveWriter[ConfigurationPeriod]
 
-  implicit val configurationWriter: ConfigWriter[eoi.Configuration] =
+  given limitWriter: ConfigWriter[Limit] = deriveWriter[Limit]
+  given grossPayExceptionWriter: ConfigWriter[GrossPayException] = deriveWriter[GrossPayException]
+  given classTwoRatesWriter: ConfigWriter[ClassTwoRates] = deriveWriter[ClassTwoRates]
+  given classTwoVagueWriter: ConfigWriter[ClassTwo.ClassTwoVague] = deriveWriter[ClassTwo.ClassTwoVague]
+  given classThreeVagueWriter: ConfigWriter[ClassThree.ClassThreeVague] = deriveWriter[ClassThree.ClassThreeVague]
+  given classFourWriter: ConfigWriter[ClassFour] = deriveWriter[ClassFour]
+  given taxYearBandLimitsWriter: ConfigWriter[TaxYearBandLimits] = deriveWriter[TaxYearBandLimits]
+
+  given configurationWriter: ConfigWriter[eoi.Configuration] =
     ConfigWriter[Map[String, ConfigValue]].contramap[eoi.Configuration] {
       conf =>
       val m: List[(String,ConfigValue)] = (

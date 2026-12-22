@@ -17,13 +17,13 @@
 package eoi
 
 import org.scalatest.matchers.should.Matchers
-import com.github.tototoshi.csv._
-import org.scalatest._
-import cats.syntax.either._
+import com.github.tototoshi.csv.*
+import org.scalatest.*
+import cats.syntax.either.*
 import org.scalatest.funspec.AnyFunSpec
 
 import java.time.LocalDate
-import java.io._
+import java.io.*
 
 object Int {
   def unapply(in: String): Option[Int] = {

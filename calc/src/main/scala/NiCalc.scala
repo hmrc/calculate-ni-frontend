@@ -1,11 +1,11 @@
 package eoi
 package calc
 
-import scala.swing._
+import scala.swing.*
 import scala.swing.event.TableUpdated
-import pureconfig._
-import pureconfig.generic.auto._
-import Configuration._
+import pureconfig.*
+import pureconfig.generic.auto.*
+import Configuration.*
 import spire.math.Interval
 import java.time.LocalDate
 
@@ -40,7 +40,7 @@ object ClassOnePanel extends BorderPanel {
   }
 
   def recalculate(): Unit = {
-    import inputTable._
+    import inputTable.*
     val r = (0 until rowCount).map { i =>
       config.calculateClassOne(
         currentTaxYear.lowerBound match {

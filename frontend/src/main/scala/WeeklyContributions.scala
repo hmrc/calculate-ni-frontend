@@ -17,11 +17,12 @@
 package eoi
 package frontend
 
+import scala.language.implicitConversions
 import scala.scalajs.js, js.JSConverters._
 import spire.math.Interval
 
 class WeeklyContributions(
-  config: Configuration
+  @annotation.unused config: Configuration
 ) extends js.Object {
 
   def calculate(

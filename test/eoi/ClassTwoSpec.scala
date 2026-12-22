@@ -16,7 +16,7 @@
 
 package eoi
 
-import cats.implicits._
+import cats.implicits.*
 
 class ClassTwoSpec extends SpreadsheetTest {
 

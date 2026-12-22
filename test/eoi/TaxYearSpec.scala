@@ -16,10 +16,10 @@
 
 package eoi
 
-import cats.implicits._
-import org.scalatest._, funspec._
+import cats.implicits.*
+import org.scalatest.*, funspec.*
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
-import org.scalacheck._
+import org.scalacheck.*
 import java.time.LocalDate
 
 class TaxYearSpec extends AnyFunSpec with ScalaCheckPropertyChecks with ArbitraryInstances {
@@ -28,7 +28,7 @@ class TaxYearSpec extends AnyFunSpec with ScalaCheckPropertyChecks with Arbitrar
 
   describe("TaxYear") {
     it("for any LocalDate (d) - TaxYear(d).start ≤ d ≤ TaxYear(d).end") {
-      forAll { d: LocalDate =>
+      forAll { (d: LocalDate) =>
         assert(TaxYear(d).start <= d)
         assert(d <= TaxYear(d).end)
       }

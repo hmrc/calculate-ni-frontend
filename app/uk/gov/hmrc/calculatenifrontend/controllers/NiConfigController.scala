@@ -17,10 +17,10 @@
 package uk.gov.hmrc.calculatenifrontend.controllers
 
 import javax.inject.{Inject, Singleton}
-import play.api.mvc._
+import play.api.mvc.*
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
-import eoi._, EoiJsonEncoding._
-import java.time._
+import eoi.*, EoiJsonEncoding.*
+import java.time.*
 import java.security.MessageDigest
 import java.math.BigInteger
 

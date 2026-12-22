@@ -42,7 +42,7 @@ object Class1Band {
     AboveUEL
   )
 
-  implicit val c1bandOrder: Ordering[Class1Band] = new Ordering[Class1Band] {
+  given c1bandOrder: Ordering[Class1Band] = new Ordering[Class1Band] {
     def compare(x: Class1Band, y: Class1Band): Int =
       entries.indexOf(x) compare entries.indexOf(y)
   }
@@ -159,7 +159,7 @@ case class UnofficialDefermentResult(
         val uel = config.limits("UEL")
         ((uel - uap)+(uap-pt) )*53 -> "Step 1: ((UEL - UAP) + (UAP - PT)) x 53 weeks"
 
-      case early =>
+      case _ =>
         val et = config.limits("ET")
         val uel = config.limits("UEL")
         (uel - et)*53 -> "Step 1: (UEL - ET) x 53 weeks"
@@ -175,7 +175,7 @@ case class UnofficialDefermentResult(
       taxYear match {
         case late if late >= 2016 => PTToUEL
         case mid if mid >= 2009 => PTToUAP
-        case early => ETToUEL
+        case _ => ETToUEL
       }
     })
   }

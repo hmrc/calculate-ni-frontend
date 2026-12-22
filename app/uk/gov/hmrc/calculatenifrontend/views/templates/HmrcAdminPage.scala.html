@@ -35,7 +35,7 @@ to allow the unsupported modification of the standard GovUk page header to the i
         hmrcAltHead: HmrcInternalHeadAlt
 )
 @(params: HmrcStandardPageParams,beforeContentBlock : Option[Html] = None)(contentBlock: Html)(implicit request: RequestHeader, messages: Messages)
-@import params._
+@import params.*
 
 @govukLayout(
     pageTitle = pageTitle,

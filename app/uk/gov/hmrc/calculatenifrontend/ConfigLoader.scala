@@ -16,23 +16,23 @@
 
 package eoi
 
-import cats.syntax.either._
+import cats.syntax.either.*
 import com.typesafe.config.ConfigValueFactory
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import pureconfig._
-import pureconfig.configurable._
-import pureconfig.error._
-import pureconfig.generic.auto._
+import pureconfig.*
+import pureconfig.configurable.*
+import pureconfig.error.*
+import pureconfig.generic.semiauto.*
 import scala.util.control.NonFatal
 import spire.algebra.Order
 import spire.math.Interval
-import spire.math.interval._
+import spire.math.interval.*
 
 object ConfigLoader {
 
-  implicit def moneyReader: ConfigReader[Money] = {
-    val ct = implicitly[reflect.ClassTag[Money]]    
+  given moneyReader: ConfigReader[Money] = {
+    val ct = summon[reflect.ClassTag[Money]]
     def underlying(string: String) = try Right(BigDecimal(string)) catch {
       case NonFatal(ex) => Left(CannotConvert(string, ct.toString, ex.toString))
     }
@@ -42,8 +42,8 @@ object ConfigLoader {
     }
   }
 
-  implicit def percentageReader: ConfigReader[Percentage] = {
-    val ct = implicitly[reflect.ClassTag[Percentage]]
+  given percentageReader: ConfigReader[Percentage] = {
+    val ct = summon[reflect.ClassTag[Percentage]]
     def underlying(string: String) = try Right(BigDecimal(string)) catch {
       case NonFatal(ex) => Left(CannotConvert(string, ct.toString, ex.toString))
     }
@@ -53,23 +53,23 @@ object ConfigLoader {
     }.map(Percentage.apply)
   }
 
-  implicit val localDateConvert: ConfigReader[LocalDate] = localDateConfigConvert(DateTimeFormatter.ISO_DATE)
+  given localDateConvert: ConfigReader[LocalDate] = localDateConfigConvert(DateTimeFormatter.ISO_DATE)
   def anyMapReader[K,V](implicit kr: pureconfig.ConfigReader[K], vr: pureconfig.ConfigReader[V], ct: reflect.ClassTag[K]): ConfigReader[Map[K, V]] =
     genericMapReader[K,V](k => failuresToReason(kr.from(ConfigValueFactory.fromAnyRef(k, "")), ct))
 
-  implicit def failuresToReason[A](implicit in: Either[ConfigReaderFailures, A], ct: reflect.ClassTag[A]): Either[FailureReason, A] =
+  def failuresToReason[A](in: Either[ConfigReaderFailures, A], ct: reflect.ClassTag[A]): Either[FailureReason, A] =
     in.leftMap(e => CannotConvert("", ct.toString, e.toString()))
 
-  implicit def charBdReader[A](implicit vr: ConfigReader[A]): ConfigReader[Map[Char, A]] = 
+  given charBdReader[A](using vr: ConfigReader[A]): ConfigReader[Map[Char, A]] =
       ConfigReader[Map[String, A]].map(_.flatMap{case (k,v) =>
         k.toList.map{x => (x, v)}
       })
 
-  implicit val taxPeriodReader: ConfigReader[Interval[LocalDate]] = {
-    implicitly[ConfigReader[Int]].map(TaxYear(_).asInterval).orElse(intervalReader[LocalDate])
+  given taxPeriodReader: ConfigReader[Interval[LocalDate]] = {
+    summon[ConfigReader[Int]].map(TaxYear(_).asInterval).orElse(intervalReader[LocalDate])
   }
 
-  implicit def intervalReader[A](implicit i: ConfigReader[A], order: Order[A]): ConfigReader[Interval[A]] = {
+  given intervalReader[A](using i: ConfigReader[A], order: Order[A]): ConfigReader[Interval[A]] = {
 
     def read(boundType: Option[Char], value: String, closed: Char, open: Char, name: String): Either[FailureReason,Bound[A]] = {
 
@@ -94,22 +94,35 @@ object ConfigLoader {
     }
   }
 
-  implicit val periodMapReader: ConfigReader[Map[Interval[LocalDate], Map[String, RateDefinition]]] = anyMapReader[Interval[LocalDate], Map[String, RateDefinition]]
-  implicit val classTwoReader: ConfigReader[Map[Interval[LocalDate], ClassTwo]] = anyMapReader[Interval[LocalDate], ClassTwo]
-  implicit val classThreeReader: ConfigReader[Map[Interval[LocalDate], ClassThree]] = anyMapReader[Interval[LocalDate], ClassThree]
-  implicit val catReader: ConfigReader[Map[Char, String]] = anyMapReader[Char, String]
-  implicit val dateMoneyReader: ConfigReader[Map[Interval[LocalDate], Money]] = anyMapReader[Interval[LocalDate], Money]
-  implicit val datePercentReader: ConfigReader[Map[Interval[LocalDate], Percentage]] = anyMapReader[Interval[LocalDate], Percentage]
-  implicit val classFourReader: ConfigReader[Map[Interval[LocalDate], ClassFour]] = anyMapReader[Interval[LocalDate], ClassFour]
+  given limitReader: ConfigReader[Limit] = deriveReader[Limit]
+  given grossPayExceptionReader: ConfigReader[GrossPayException] = deriveReader[GrossPayException]
+  given rateDefinitionReader: ConfigReader[RateDefinition] = deriveReader[RateDefinition]
+  given vagueRateDefinitionReader: ConfigReader[RateDefinition.VagueRateDefinition] = deriveReader[RateDefinition.VagueRateDefinition]
+  given classTwoRatesReader: ConfigReader[ClassTwoRates] = deriveReader[ClassTwoRates]
+  given classTwoBaseReader: ConfigReader[ClassTwo] = deriveReader[ClassTwo]
+  given classTwoVagueReader: ConfigReader[ClassTwo.ClassTwoVague] = deriveReader[ClassTwo.ClassTwoVague]
+  given classThreeBaseReader: ConfigReader[ClassThree] = deriveReader[ClassThree]
+  given classThreeVagueReader: ConfigReader[ClassThree.ClassThreeVague] = deriveReader[ClassThree.ClassThreeVague]
+  given classFourBaseReader: ConfigReader[ClassFour] = deriveReader[ClassFour]
+  given taxYearBandLimitsReader: ConfigReader[TaxYearBandLimits] = deriveReader[TaxYearBandLimits]
+  given configurationPeriodReader: ConfigReader[ConfigurationPeriod] = deriveReader[ConfigurationPeriod]
 
-  implicit val c1BandReader: ConfigReader[Class1Band] = ConfigReader[String].emap { str => 
+  given periodMapReader: ConfigReader[Map[Interval[LocalDate], Map[String, RateDefinition]]] = anyMapReader[Interval[LocalDate], Map[String, RateDefinition]]
+  given classTwoReader: ConfigReader[Map[Interval[LocalDate], ClassTwo]] = anyMapReader[Interval[LocalDate], ClassTwo]
+  given classThreeReader: ConfigReader[Map[Interval[LocalDate], ClassThree]] = anyMapReader[Interval[LocalDate], ClassThree]
+  given catReader: ConfigReader[Map[Char, String]] = anyMapReader[Char, String]
+  given dateMoneyReader: ConfigReader[Map[Interval[LocalDate], Money]] = anyMapReader[Interval[LocalDate], Money]
+  given datePercentReader: ConfigReader[Map[Interval[LocalDate], Percentage]] = anyMapReader[Interval[LocalDate], Percentage]
+  given classFourReader: ConfigReader[Map[Interval[LocalDate], ClassFour]] = anyMapReader[Interval[LocalDate], ClassFour]
+
+  given c1BandReader: ConfigReader[Class1Band] = ConfigReader[String].emap { str => 
     Class1Band.fromString(str) match {
       case Some(s) => Right(s)
       case None => Left(CannotConvert(str, "Class1Band", s"$str is not a valid Class1Band"))
     }
   }
-  implicit val ratesBandReader: ConfigReader[Map[Class1Band, Map[Char, Percentage]]] = anyMapReader[Class1Band, Map[Char, Percentage]]
-  implicit val udReader: ConfigReader[Map[Interval[LocalDate], TaxYearBandLimits]] = anyMapReader[Interval[LocalDate], TaxYearBandLimits]
+  given ratesBandReader: ConfigReader[Map[Class1Band, Map[Char, Percentage]]] = anyMapReader[Class1Band, Map[Char, Percentage]]
+  given udReader: ConfigReader[Map[Interval[LocalDate], TaxYearBandLimits]] = anyMapReader[Interval[LocalDate], TaxYearBandLimits]
 
   lazy val get = ConfigSource.default.load[Map[Interval[LocalDate], Map[String, RateDefinition]]] match {
     case Right(conf) => conf
@@ -121,9 +134,9 @@ object ConfigLoader {
     case Left(err) => throw new IllegalArgumentException(err.prettyPrint())
   }
 
-  implicit val confPeriodReader: ConfigReader[Map[Interval[LocalDate], ConfigurationPeriod]] = anyMapReader[Interval[LocalDate], ConfigurationPeriod]
+  given confPeriodReader: ConfigReader[Map[Interval[LocalDate], ConfigurationPeriod]] = anyMapReader[Interval[LocalDate], ConfigurationPeriod]
 
-  implicit val topLevelReader: ConfigReader[Configuration] = new ConfigReader[Configuration] {
+  given topLevelReader: ConfigReader[Configuration] = new ConfigReader[Configuration] {
     def from(cur: ConfigCursor): ConfigReader.Result[Configuration] = for {
       objCur        <- cur.asObjectCursor
       categoryNames <- objCur.atKey("category-names") flatMap catReader.from
